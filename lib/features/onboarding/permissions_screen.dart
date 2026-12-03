@@ -34,6 +34,14 @@ class Perms {
     } catch (_) {}
   }
 
+  static Future<void> openUrl(String u) async {
+    try {
+      await _ch.invokeMethod('url', {'u': u});
+    } catch (_) {}
+  }
+
+  static const privacyUrl = 'https://github.com/omaryamany/-/blob/main/PRIVACY.md';
+
   static Future<bool> shown() async => (await SharedPreferences.getInstance()).getBool(shownKey) ?? false;
   static Future<void> markShown() async => (await SharedPreferences.getInstance()).setBool(shownKey, true);
 }

@@ -349,12 +349,20 @@ class AboutScreen extends StatelessWidget {
             source('مواقيت الصلاة', 'تُحسب فلكيًا على الهاتف (طريقة الهيئة المصرية العامة للمساحة افتراضيًا)، والأحزاب من بيانات Tanzil.'),
             source('التلاوات', 'من موقع EveryAyah.com، آية بآية.'),
             source('الخطوط', 'خط أميري قرآن، وخط Noto Sans Arabic (رخصة OFL).'),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.privacy_tip_rounded, color: AppColors.turquoise),
+              title: const Text('سياسة الخصوصية'),
+              subtitle: const Text('بدون إعلانات ولا حسابات ولا تتبّع — بياناتك على موبايلك'),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => Perms.openUrl(Perms.privacyUrl),
+            ),
           ]),
         ),
         const SizedBox(height: 18),
         Text('إن وجدت خطأ في عرض أي صفحة فأخبرنا ليُصحَّح — وجزاك الله خيرًا.', textAlign: TextAlign.center, style: t.bodySmall),
         const SizedBox(height: 6),
-        Text('الإصدار ١٫٥', textAlign: TextAlign.center, style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+        Text('الإصدار ١٫٦', textAlign: TextAlign.center, style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
       ]),
     );
   }

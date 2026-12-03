@@ -52,3 +52,7 @@ release/
 
 # خطوط صفحات مصحف المدينة — بتتنزّل بـ node tool/fetch_mushaf_fonts.mjs
 /assets/qcf/*.ttf
+
+# مفتاح التوقيع (بيتعمل وقت البناء بس)
+android/key.properties
+android/app/upload.jks

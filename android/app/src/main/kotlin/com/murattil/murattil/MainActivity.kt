@@ -73,6 +73,10 @@ class MainActivity : AudioServiceActivity() {
                         }
                         result.success(true)
                     }
+                    "url" -> {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("u") ?: "")))
+                        result.success(true)
+                    }
                     "battery", "app" -> {
                         // صفحة التطبيق في الإعدادات: البطارية ← بدون قيود (والإشعارات لو اترفضت قبل كده)
                         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))

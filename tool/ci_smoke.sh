@@ -53,6 +53,14 @@ PY
 shot 01_onboarding
 tap_text "تخطي" || adb shell input tap 100 150
 sleep 5
+# شاشة الأذونات في أول فتحة
+shot 03_permissions
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION || true
+adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
+adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow || true
+tap_text "لاحقًا" || adb shell input keyevent KEYCODE_BACK
+sleep 3
 shot 02_home
 # الأذان: تشغيل منبّه الأذان مباشرة والتأكد إن الصوت شغال على مسار المنبّه
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
@@ -84,6 +92,10 @@ relaunch() { adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c 
 open_more() { relaunch; tap_text "المزيد"; sleep 1; tap_text "$1"; sleep "${2:-3}"; }
 tap_text "المزيد"; sleep 2; shot 40_more
 open_more "الحفظ"; shot 41_hifz
+adb shell input swipe 540 1900 540 500 400; sleep 1; adb shell input swipe 540 1900 540 600 400; sleep 1; shot 41b_hifz_recite
+open_more "المصحف بالتمرير" 6; shot 53_scroll_mushaf
+tap_text "تمرير تلقائي"; sleep 6; shot 54_scroll_auto
+open_more "الأذونات"; shot 55_permissions_after
 open_more "التقويم الهجري"; shot 45_calendar
 open_more "حاسبة الزكاة"; shot 46_zakat
 open_more "الأسماء الحسنى"; shot 47_asma

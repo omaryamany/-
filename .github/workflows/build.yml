@@ -63,6 +63,8 @@ jobs:
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
+          KS_B64: ${{ secrets.MURATTIL_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.MURATTIL_KEYSTORE_PASSWORD }}
         run: |
           set +e
           LOG="$GITHUB_WORKSPACE/ci-log.txt"
@@ -79,18 +81,30 @@ jobs:
           # صور بطاقات المشاركة (بتترسم بالخطوط الحقيقية) للمراجعة
           run flutter test --update-goldens test/share_card_golden_test.dart || echo "golden failed" >> "$LOG"
           mkdir -p "$GITHUB_WORKSPACE/smoke" && cp test/goldens/*.png "$GITHUB_WORKSPACE/smoke/" 2>/dev/null || true
+          # التوقيع: مفتاح الرفع على جوجل بلاي لو متسجّل في أسرار المستودع، وإلا مفتاح تجريبي ثابت
+          # (ثابت عشان كل نسخة تجريبية تتثبّت فوق اللي قبلها من غير «App not installed»)
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/upload.jks; KSPW="$KS_PW"; echo "signing=upload" >> "$LOG"; echo "PLAY_SIGNED=1" >> "$GITHUB_ENV"
+          else
+            cp tool/ci-test.jks android/app/upload.jks; KSPW=murattil-ci-test; echo "signing=ci-test" >> "$LOG"
+          fi
+          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=murattil\n' "$KSPW" "$KSPW" > android/key.properties
+          BN=$((100 + GITHUB_RUN_NUMBER))
+          echo "build-number=$BN" >> "$LOG"
           if [ "$status" = ok ]; then
             # المستودعات أحيانًا بترجع 429 (ضغط) — نعيد المحاولة بعد شوية
             ok=0
             for attempt in 1 2 3; do
-              if run flutter build apk --release --split-per-abi; then ok=1; break; fi
+              if run flutter build apk --release --split-per-abi --build-number=$BN && run flutter build appbundle --release --build-number=$BN; then ok=1; break; fi
               echo "retry build after network error ($attempt)" >> "$LOG"; sleep 60
             done
             [ "$ok" = 1 ] || status=build_failed
           fi
           echo "STATUS: $status" >> "$LOG"
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          ls -la build/app/outputs/flutter-apk/ >> "$LOG" 2>&1
+          ls -la build/app/outputs/flutter-apk/ build/app/outputs/bundle/release/ >> "$LOG" 2>&1
+          grep -E "targetSdk|minSdk|compileSdk" -r build/app/intermediates/merged_manifest/release/ 2>/dev/null | head -3 >> "$LOG"
+          rm -f android/app/upload.jks android/key.properties
 
       - name: Publish APK release
         if: steps.build.outputs.status == 'ok'
@@ -99,8 +113,9 @@ jobs:
         run: |
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk murattil.apk
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk murattil-old-phones.apk
+          cp build/app/outputs/bundle/release/app-release.aab murattil.aab
           gh release delete murattil-latest -y --cleanup-tag || true
-          gh release create murattil-latest murattil.apk murattil-old-phones.apk --target "$GITHUB_SHA" --prerelease \
+          gh release create murattil-latest murattil.apk murattil-old-phones.apk murattil.aab --target "$GITHUB_SHA" --prerelease \
             --title "مُرتِّل — آخر نسخة تجريبية" \
             --notes "نسخة تجريبية اتبنت تلقائيًا من آخر تعديل. نزّل murattil.apk وثبّته على الموبايل (لو الموبايل قديم جدًا ومارضيش يثبّت، جرّب murattil-old-phones.apk)."
 
