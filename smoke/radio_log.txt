@@ -1,0 +1,40 @@
+12-03 22:05:33.860  7058  7058 D FlutterGeolocator: Creating service.
+12-03 22:05:33.861  7058  7058 D FlutterGeolocator: Binding to location service.
+12-03 22:05:33.907  7058  7058 I System.out: flutterEngine warmed up
+12-03 22:05:33.908  7058  7058 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:06:03.844  7196  7218 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:06:03.962  7196  7196 D FlutterGeolocator: Creating service.
+12-03 22:06:03.963  7196  7196 D FlutterGeolocator: Binding to location service.
+12-03 22:06:04.007  7196  7196 I System.out: flutterEngine warmed up
+12-03 22:06:04.008  7196  7196 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:06:34.262  7345  7368 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:06:34.295  7345  7345 D FlutterGeolocator: Creating service.
+12-03 22:06:34.298  7345  7345 D FlutterGeolocator: Binding to location service.
+12-03 22:06:34.475  7345  7345 I System.out: flutterEngine warmed up
+12-03 22:06:34.479  7345  7345 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:07:04.358  7488  7510 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:07:04.487  7488  7488 D FlutterGeolocator: Creating service.
+12-03 22:07:04.488  7488  7488 D FlutterGeolocator: Binding to location service.
+12-03 22:07:04.538  7488  7488 I System.out: flutterEngine warmed up
+12-03 22:07:04.539  7488  7488 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:07:35.056  7626  7648 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:07:35.203  7626  7626 D FlutterGeolocator: Creating service.
+12-03 22:07:35.204  7626  7626 D FlutterGeolocator: Binding to location service.
+12-03 22:07:35.246  7626  7626 I System.out: flutterEngine warmed up
+12-03 22:07:35.247  7626  7626 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:08:14.692  8168  8190 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:08:14.902  8168  8168 D FlutterGeolocator: Creating service.
+12-03 22:08:14.903  8168  8168 D FlutterGeolocator: Binding to location service.
+12-03 22:08:14.948  8168  8168 I System.out: flutterEngine warmed up
+12-03 22:08:14.950  8168  8168 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:08:45.973  8320  8343 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:08:46.171  8320  8320 D FlutterGeolocator: Creating service.
+12-03 22:08:46.172  8320  8320 D FlutterGeolocator: Binding to location service.
+12-03 22:08:46.240  8320  8320 I System.out: flutterEngine warmed up
+12-03 22:08:46.241  8320  8320 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:09:18.508  8475  8497 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-03 22:09:18.657  8475  8475 D FlutterGeolocator: Creating service.
+12-03 22:09:18.658  8475  8475 D FlutterGeolocator: Binding to location service.
+12-03 22:09:18.717  8475  8475 I System.out: flutterEngine warmed up
+12-03 22:09:18.718  8475  8475 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-03 22:09:49.053  8475  8475 I ExoPlayerImpl: Init 8d7b826 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 34]
