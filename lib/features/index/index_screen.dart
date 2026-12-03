@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../listen/listen_screen.dart';
+import '../mushaf/scroll_mushaf_screen.dart';
 import '../mushaf/sheets.dart';
 import '../shell.dart';
 
@@ -26,6 +27,12 @@ class _IndexScreenState extends State<IndexScreen> {
             padding: const EdgeInsets.fromLTRB(18, 12, 12, 4),
             child: Row(children: [
               Expanded(child: Text('فهرس المصحف', style: Theme.of(context).textTheme.headlineMedium)),
+              IconButton.filledTonal(
+                tooltip: 'المصحف بالتمرير',
+                onPressed: () => openScrollMushaf(context),
+                icon: const Icon(Icons.swap_vert_rounded),
+              ),
+              const SizedBox(width: 6),
               IconButton.filledTonal(
                 tooltip: 'الاستماع',
                 onPressed: () => openListen(context),

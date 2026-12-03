@@ -75,7 +75,7 @@ jobs:
           run git status --short
           run flutter pub get || status=pub_failed
           run flutter analyze --no-fatal-infos --no-fatal-warnings || echo "analyze had errors" >> "$LOG"
-          run flutter test test/widget_test.dart || echo "tests failed" >> "$LOG"
+          run flutter test test/widget_test.dart test/recite_match_test.dart || echo "tests failed" >> "$LOG"
           # صور بطاقات المشاركة (بتترسم بالخطوط الحقيقية) للمراجعة
           run flutter test --update-goldens test/share_card_golden_test.dart || echo "golden failed" >> "$LOG"
           mkdir -p "$GITHUB_WORKSPACE/smoke" && cp test/goldens/*.png "$GITHUB_WORKSPACE/smoke/" 2>/dev/null || true

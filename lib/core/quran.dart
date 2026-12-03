@@ -173,6 +173,26 @@ class Quran {
     return ayat;
   }
 
+  /// نص آية من الذاكرة (لو السورة اتحمّلت قبل كده) — للعرض المتزامن في المصحف بالتمرير
+  static String? ayahTextCached(int g) {
+    final p = fromGlobal(g);
+    return _text[p.surah]?[p.ayah - 1];
+  }
+
+  static List<String>? _simple;
+
+  /// النص الإملائي (للمقارنة بالتسميع) — نفس ترتيب الآيات ٦٢٣٦
+  static Future<List<String>> simpleText() async {
+    return _simple ??= (jsonDecode(await rootBundle.loadString('assets/quran/simple.json')) as List).cast<String>();
+  }
+
+  /// تحميل نص المصحف كله في الذاكرة (حوالي ١٫٥ ميجا)
+  static Future<void> preloadAll() async {
+    for (var n = 1; n <= 114; n++) {
+      await surahAyat(n);
+    }
+  }
+
   static Future<String> ayahText(int g) async {
     final p = fromGlobal(g);
     return (await surahAyat(p.surah))[p.ayah - 1];

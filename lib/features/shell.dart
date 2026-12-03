@@ -16,6 +16,7 @@ import 'adhkar/adhkar_screen.dart';
 import 'listen/now_playing.dart';
 import 'listen/listen_screen.dart';
 import 'prayer/prayer_screen.dart';
+import 'onboarding/permissions_screen.dart';
 import 'seasons/calendar_screen.dart';
 import 'seasons/ramadan_screen.dart';
 import 'settings/settings_screen.dart';
@@ -47,8 +48,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     KhatmaStore.instance.events.addListener(_onKhatmaEvent);
     Reminders.instance.tapped.addListener(_onNotification);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       _onNotification();
+      // أول فتحة: الأذونات كلها مرة واحدة (الإشعارات، المنبّهات، الموقع، الميكروفون، البطارية)
+      if (!await Perms.shown() && mounted) await openPermissions(context, firstRun: true);
       if (Shell.openKhatmaSetup && mounted) {
         Shell.openKhatmaSetup = false;
         showKhatmaSetup(context);

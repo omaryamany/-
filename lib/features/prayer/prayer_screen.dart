@@ -251,7 +251,7 @@ class _SetLocationState extends State<_SetLocation> {
               : () async {
                   setState(() => _busy = true);
                   final err = await PrayerStore.instance.locate();
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   setState(() => _busy = false);
                   if (err != null) toast(context, err, error: true);
                 },

@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../listen/listen_screen.dart';
 import '../shell.dart';
+import 'recite_panel.dart';
 
 void openHifz(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HifzScreen()));
 
@@ -283,6 +284,16 @@ class _HifzScreenState extends State<HifzScreen> {
               },
             ),
             const SizedBox(height: 6),
+            RecitePanel(
+              surah: _surah,
+              from: _from,
+              to: _to,
+              onPerfect: () {
+                _h.mark(_surah, _from, _to, true);
+                toast(context, 'تسميع صحيح، علّمنا الآيات ${arDigits(_from)}–${arDigits(_to)} محفوظة');
+              },
+            ),
+            const SizedBox(height: 10),
             Row(children: [
               Expanded(
                 child: FilledButton.tonalIcon(

@@ -12,7 +12,6 @@ import '../khatma/khatma_screen.dart';
 import '../mushaf/mushaf_settings.dart';
 import '../prayer/prayer_screen.dart';
 import '../adhkar/adhkar_screen.dart';
-import '../../core/adhkar_data.dart';
 import '../hifz/hifz_screen.dart';
 import '../library/library_screens.dart';
 import '../listen/radio_screen.dart';
@@ -21,6 +20,8 @@ import '../seasons/calendar_screen.dart';
 import '../seasons/ramadan_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import '../tools/zakat_screen.dart';
+import '../mushaf/scroll_mushaf_screen.dart';
+import '../onboarding/permissions_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -366,6 +367,7 @@ class _Features extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, Color, VoidCallback)>[
+      (Icons.swap_vert_rounded, 'المصحف بالتمرير', const Color(0xFF1E3A6E), () => openScrollMushaf(context)),
       (Icons.psychology_rounded, 'الحفظ', const Color(0xFF2A9D9A), () => openHifz(context)),
       (Icons.radio_rounded, 'الإذاعات', const Color(0xFF1E3A6E), () => openRadio(context)),
       (Icons.nightlight_round, 'رمضان', const Color(0xFFE2A13B), () => openRamadan(context)),
@@ -376,6 +378,7 @@ class _Features extends StatelessWidget {
       (Icons.format_quote_rounded, 'الأربعون النووية', const Color(0xFF4A4FA3), () => openNawawi(context)),
       (Icons.healing_rounded, 'الرقية الشرعية', const Color(0xFF14405A), () => openAdhkar(context, AdhkarKind.ruqyah)),
       (Icons.explore_rounded, 'القبلة', const Color(0xFF85391A), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QiblaScreen()))),
+      (Icons.verified_user_rounded, 'الأذونات', const Color(0xFF2A9D9A), () => openPermissions(context)),
     ];
     final t = Theme.of(context).textTheme;
     return GridView.count(

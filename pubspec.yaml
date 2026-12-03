@@ -26,6 +26,8 @@ dependencies:
   flutter_compass: ^0.8.1
   share_plus: ^10.1.4
   hijri: ^3.0.0
+  scrollable_positioned_list: ^0.3.8
+  speech_to_text: ^7.0.0
 
 dev_dependencies:
   flutter_test:

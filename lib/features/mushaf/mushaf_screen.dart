@@ -14,6 +14,7 @@ import '../../core/store.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import 'mushaf_page.dart';
+import 'scroll_mushaf_screen.dart';
 import 'mushaf_settings.dart';
 import 'share_ayah.dart';
 import 'sheets.dart';
@@ -282,6 +283,12 @@ class _MushafScreenState extends State<MushafScreen> {
               ]),
             ),
           ),
+        ),
+        IconButton(
+          tooltip: 'المصحف بالتمرير',
+          color: pal.accent,
+          onPressed: () => openScrollMushaf(context, page: _page),
+          icon: const Icon(Icons.swap_vert_rounded),
         ),
         IconButton(tooltip: 'بحث', color: pal.accent, onPressed: () => showSearchSheet(context, onPick: _jumpTo), icon: const Icon(Icons.search_rounded)),
         IconButton(
