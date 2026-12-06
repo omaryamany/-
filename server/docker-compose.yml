@@ -1,0 +1,22 @@
+# سيرفر مُرتِّل: الـAPI + LiveKit (الصوت). بيشتغل جنب ميزان برو على نفس السيرفر من غير ما يلمسه.
+# البورتات الداخلية بتسمع على 127.0.0.1 بس، والـNginx/Caddy الموجود هو اللي بيوصّلها للنت (شوف DEPLOY.md).
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LIVEKIT_API_URL: http://livekit:7880
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8090:8080"
+    depends_on: [livekit]
+
+  livekit:
+    image: livekit/livekit-server:v1.8
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    network_mode: host

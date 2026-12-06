@@ -3,7 +3,7 @@ name: murattil-data
 on:
   push:
     branches: [main]
-    paths: ['tool/data/**', '.github/workflows/data.yml']
+    paths: ['tool/data/**', 'tool/fetch_mushaf_fonts.mjs', '.github/workflows/data.yml']
   workflow_dispatch:
 permissions:
   contents: write

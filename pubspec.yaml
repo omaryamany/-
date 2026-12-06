@@ -29,6 +29,7 @@ dependencies:
   scrollable_positioned_list: ^0.3.8
   speech_to_text: ^7.0.0
   record: ^6.0.0
+  livekit_client: ^2.4.0
 
 dev_dependencies:
   flutter_test:

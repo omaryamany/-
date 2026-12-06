@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم مُرتِّل</title>
+<style>
+  :root{--bg:#f7f2e7;--ink:#162438;--muted:#68707c;--em:#186a58;--gold:#c4a058;--card:#fff;--line:#e6dfcf}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--em);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+  header h1{margin:0;font-size:20px} main{max-width:1100px;margin:0 auto;padding:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .num{font-size:28px;font-weight:800;color:var(--em)} .lbl{color:var(--muted);font-size:13px}
+  h2{font-size:17px;margin:22px 0 10px} table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:14px} th{background:#faf7f0;color:var(--muted);font-weight:600}
+  input,textarea,select,button{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line)} textarea{width:100%;min-height:70px}
+  button{background:var(--em);color:#fff;border:0;cursor:pointer} button.ghost{background:transparent;color:var(--em);border:1px solid var(--em)}
+  form.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start} form.row>*{flex:1 1 180px}
+  #login{max-width:340px;margin:80px auto} .err{color:#b3362e}
+</style>
+</head>
+<body>
+<header><h1>لوحة تحكم مُرتِّل</h1><button class="ghost" id="out" style="color:#fff;border-color:#fff;display:none">خروج</button></header>
+<main>
+  <div id="login" class="card">
+    <h2 style="margin-top:0">تسجيل الدخول</h2>
+    <form id="lf"><input type="password" id="pw" placeholder="كلمة السر" style="width:100%"><br><br><button style="width:100%">دخول</button><p class="err" id="lerr"></p></form>
+  </div>
+  <div id="app" style="display:none">
+    <div class="grid" id="totals"></div>
+    <h2>الإعلانات والإذاعات (بتظهر في التطبيق)</h2>
+    <form class="row card" id="cf">
+      <select id="ckind"><option value="announcement">إعلان / رسالة موسمية</option><option value="radio">إذاعة</option></select>
+      <input id="ctitle" placeholder="العنوان" required>
+      <input id="curl" placeholder="رابط (للإذاعة: رابط البث)">
+      <textarea id="cbody" placeholder="النص (للإعلان)"></textarea>
+      <input type="date" id="cstart" title="يبدأ"><input type="date" id="cend" title="ينتهي">
+      <button>إضافة</button>
+    </form>
+    <table id="ct"></table>
+    <h2>الختمات الجماعية</h2><table id="kt"></table>
+    <h2>جلسات التسميع</h2><table id="rt"></table>
+    <h2>آخر ٣٠ يوم</h2><table id="dt"></table>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let token = sessionStorage.getItem('t') || '';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const when = (t) => t ? new Date(t).toLocaleString('ar-EG') : '—';
+async function api(p, o = {}) {
+  const r = await fetch('/api/admin' + p, { ...o, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } });
+  if (r.status === 401) { logout(); throw new Error('401'); }
+  return r.json();
+}
+function logout() { token = ''; sessionStorage.removeItem('t'); $('#app').style.display = 'none'; $('#login').style.display = 'block'; $('#out').style.display = 'none'; }
+$('#out').onclick = logout;
+$('#lf').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
+  const j = await r.json();
+  if (!j.token) { $('#lerr').textContent = j.error || 'خطأ'; return; }
+  token = j.token; sessionStorage.setItem('t', token); load();
+};
+$('#cf').onsubmit = async (e) => {
+  e.preventDefault();
+  const d = (v) => v ? new Date(v).getTime() : null;
+  await api('/content', { method: 'POST', body: JSON.stringify({ kind: $('#ckind').value, title: $('#ctitle').value, url: $('#curl').value, body: $('#cbody').value, starts_at: d($('#cstart').value), ends_at: d($('#cend').value) }) });
+  e.target.reset(); load();
+};
+async function toggle(id, active) { await api('/content/' + id, { method: 'PATCH', body: JSON.stringify({ active }) }); load(); }
+async function del(id) { if (confirm('حذف نهائي؟')) { await api('/content/' + id, { method: 'DELETE' }); load(); } }
+async function load() {
+  $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#out').style.display = 'inline-block';
+  const s = await api('/stats');
+  const T = s.totals;
+  $('#totals').innerHTML = [['ختمات جماعية', T.khatmas], ['ختمات اكتملت', T.khatmasCompleted], ['أجزاء اتقرت (الدورة الحالية)', T.partsDone], ['جلسات تسميع', T.rooms], ['جلسات شغالة الآن', T.roomsLive]]
+    .map(([l, n]) => `<div class="card"><div class="num">${Number(n).toLocaleString('ar-EG')}</div><div class="lbl">${l}</div></div>`).join('');
+  const c = await api('/content');
+  $('#ct').innerHTML = '<tr><th>النوع</th><th>العنوان</th><th>الفترة</th><th>الحالة</th><th></th></tr>' + c.map((x) =>
+    `<tr><td>${x.kind === 'radio' ? 'إذاعة' : 'إعلان'}</td><td>${esc(x.title)}<div class="lbl">${esc(x.body || x.url || '')}</div></td><td class="lbl">${x.starts_at ? when(x.starts_at) : 'دايمًا'} ← ${x.ends_at ? when(x.ends_at) : ''}</td>
+     <td>${x.active ? 'ظاهر' : 'مخفي'}</td><td><button class="ghost" onclick="toggle(${x.id},${x.active ? 0 : 1})">${x.active ? 'إخفاء' : 'إظهار'}</button> <button class="ghost" onclick="del(${x.id})">حذف</button></td></tr>`).join('');
+  const k = await api('/khatmas');
+  $('#kt').innerHTML = '<tr><th>الكود</th><th>الاسم</th><th>الدورة</th><th>تقدّم الدورة</th><th>آخر نشاط</th></tr>' + k.map((x) =>
+    `<tr><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${x.round} (اكتمل ${x.rounds_done})</td><td>${x.done}/30</td><td class="lbl">${when(x.updated_at)}</td></tr>`).join('');
+  const r = await api('/rooms');
+  $('#rt').innerHTML = '<tr><th>الكود</th><th>الجلسة</th><th>المُقرئ</th><th>بدأت</th><th>انتهت</th></tr>' + r.map((x) =>
+    `<tr><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${esc(x.host_name)}</td><td class="lbl">${when(x.created_at)}</td><td class="lbl">${when(x.ended_at)}</td></tr>`).join('');
+  const names = { khatma_created: 'ختمات جديدة', khatma_claim: 'حجز أجزاء', khatma_completed: 'ختمات اكتملت', room_created: 'جلسات جديدة', room_join: 'دخول مستمعين', room_host_join: 'دخول مقرئين' };
+  const byDay = {}; s.days.forEach((d) => { (byDay[d.day] ||= {})[d.key] = d.n; });
+  const keys = Object.keys(names);
+  $('#dt').innerHTML = '<tr><th>اليوم</th>' + keys.map((k) => `<th>${names[k]}</th>`).join('') + '</tr>' +
+    Object.keys(byDay).sort().reverse().map((d) => `<tr><td>${d}</td>${keys.map((k) => `<td>${byDay[d][k] || 0}</td>`).join('')}</tr>`).join('');
+}
+if (token) load().catch(() => {});
+</script>
+</body>
+</html>

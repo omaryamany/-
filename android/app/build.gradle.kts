@@ -51,6 +51,8 @@ android {
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // مكتبة الصوت المباشر (WebRTC) لازم كلاساتها متتشالش وقت تصغير الكود
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

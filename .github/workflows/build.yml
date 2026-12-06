@@ -59,6 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KS_B64: ${{ secrets.MURATTIL_KEYSTORE_B64 }}
           KS_PW: ${{ secrets.MURATTIL_KEYSTORE_PASSWORD }}
+          SERVER_URL: ${{ vars.MURATTIL_SERVER_URL }}
         run: |
           set +e
           LOG="$GITHUB_WORKSPACE/ci-log.txt"
@@ -89,7 +90,7 @@ jobs:
             # المستودعات أحيانًا بترجع 429 (ضغط) — نعيد المحاولة بعد شوية
             ok=0
             for attempt in 1 2 3; do
-              if run flutter build apk --release --split-per-abi --build-number=$BN && run flutter build appbundle --release --build-number=$BN; then ok=1; break; fi
+              if run flutter build apk --release --split-per-abi --build-number=$BN --dart-define=SERVER_URL=$SERVER_URL && run flutter build appbundle --release --build-number=$BN --dart-define=SERVER_URL=$SERVER_URL; then ok=1; break; fi
               echo "retry build after network error ($attempt)" >> "$LOG"; sleep 60
             done
             [ "$ok" = 1 ] || status=build_failed

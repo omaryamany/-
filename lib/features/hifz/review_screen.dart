@@ -5,7 +5,7 @@ import '../../core/player.dart';
 import '../../core/quran.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
-import '../shell.dart';
+import '../listen/listen_screen.dart';
 import 'recite_panel.dart';
 import 'record_sheet.dart';
 import 'review_store.dart';

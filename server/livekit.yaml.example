@@ -1,0 +1,15 @@
+# LiveKit للصوت فقط. انسخه لـ livekit.yaml وحط نفس المفاتيح اللي في .env
+port: 7880
+bind_addresses: ["127.0.0.1"]
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50200
+  use_external_ip: true
+keys:
+  CHANGE_ME_KEY: CHANGE_ME_SECRET_AT_LEAST_32_CHARS_LONG_xxxxxxxx
+room:
+  empty_timeout: 300
+  max_participants: 60
+logging:
+  level: info

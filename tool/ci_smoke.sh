@@ -99,6 +99,8 @@ open_more "الحفظ"; tap_text "خريطة الحفظ"; sleep 3; shot 41d_hifz
 open_more "المصحف بالتمرير" 6; shot 53_scroll_mushaf
 tap_text "تمرير تلقائي"; sleep 6; shot 54_scroll_auto
 open_more "الأذونات"; shot 55_permissions_after
+open_more "ختمة جماعية"; shot 56_group_khatma
+open_more "جلسات التسميع"; shot 57_live
 open_more "التقويم الهجري"; shot 45_calendar
 open_more "حاسبة الزكاة"; shot 46_zakat
 open_more "الأسماء الحسنى"; shot 47_asma

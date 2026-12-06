@@ -1,0 +1,45 @@
+# نشر سيرفر مُرتِّل على Contabo تلقائيًا لما ملفات server/ تتغير.
+# محتاج Secrets: MURATTIL_SSH_HOST, MURATTIL_SSH_USER, MURATTIL_SSH_KEY (مفتاح خاص)، واختياري MURATTIL_SSH_PORT
+name: murattil-server
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: murattil-server
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.MURATTIL_SSH_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        if: env.HOST != ''
+        env:
+          KEY: ${{ secrets.MURATTIL_SSH_KEY }}
+          USER: ${{ secrets.MURATTIL_SSH_USER }}
+          PORT: ${{ secrets.MURATTIL_SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh && echo "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          P=${PORT:-22}
+          ssh-keyscan -p "$P" "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -az --delete -e "ssh -i ~/.ssh/id -p $P" --exclude node_modules --exclude data --exclude .env --exclude livekit.yaml server/ "$USER@$HOST:/opt/murattil-server/"
+          ssh -i ~/.ssh/id -p "$P" "$USER@$HOST" 'cd /opt/murattil-server && test -f .env && test -f livekit.yaml && docker compose up -d --build && docker compose ps && curl -fsS http://127.0.0.1:8090/health'
+      - name: Skip (no server secrets yet)
+        if: env.HOST == ''
+        run: echo "مفيش بيانات السيرفر في Secrets لسه — اتعمل الاختبار بس من غير نشر."

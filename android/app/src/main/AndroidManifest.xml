@@ -17,6 +17,14 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- التسميع في وضع الحفظ: التعرف على صوت القارئ -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- جلسات التسميع الصوتية: سماعة بلوتوث وضبط الصوت أثناء المكالمة -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- الجلسات صوت بس: مش محتاجين الكاميرا اللي مكتبة WebRTC بتطلبها -->
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" tools:node="replace" />
 
     <application
         android:label="مُرتِّل"

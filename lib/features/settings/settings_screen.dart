@@ -10,6 +10,8 @@ import '../../core/store.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../khatma/khatma_screen.dart';
+import '../group/group_khatma_screen.dart';
+import '../live/live_screen.dart';
 import '../mushaf/mushaf_settings.dart';
 import '../prayer/prayer_screen.dart';
 import '../adhkar/adhkar_screen.dart';
@@ -388,6 +390,8 @@ class _Features extends StatelessWidget {
     final items = <(IconData, String, Color, VoidCallback)>[
       (Icons.swap_vert_rounded, 'المصحف بالتمرير', const Color(0xFF1E3A6E), () => openScrollMushaf(context)),
       (Icons.psychology_rounded, 'الحفظ', const Color(0xFF2A9D9A), () => openHifz(context)),
+      (Icons.groups_rounded, 'ختمة جماعية', const Color(0xFF3E9471), () => openGroupKhatma(context)),
+      (Icons.record_voice_over_rounded, 'جلسات التسميع', const Color(0xFF6B4A8F), () => openLive(context)),
       (Icons.radio_rounded, 'الإذاعات', const Color(0xFF1E3A6E), () => openRadio(context)),
       (Icons.nightlight_round, 'رمضان', const Color(0xFFE2A13B), () => openRamadan(context)),
       (Icons.calendar_month_rounded, 'التقويم الهجري', const Color(0xFF6B4A8F), () => openCalendar(context)),

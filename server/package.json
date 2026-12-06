@@ -1,0 +1,15 @@
+{
+  "name": "murattil-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "سيرفر مُرتِّل: الختمة الجماعية، جلسات التسميع الصوتية، ولوحة التحكم — بدون حسابات",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js", "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "livekit-server-sdk": "^2.9.7"
+  }
+}
