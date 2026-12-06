@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/arabic.dart';
@@ -13,10 +14,11 @@ import '../../core/quran.dart';
 import '../../core/store.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import 'ayah_more.dart';
+import 'meanings_sheet.dart';
 import 'mushaf_page.dart';
 import 'scroll_mushaf_screen.dart';
 import 'mushaf_settings.dart';
-import 'share_ayah.dart';
 import 'sheets.dart';
 import 'tafsir_sheet.dart';
 
@@ -71,6 +73,33 @@ class _MushafScreenState extends State<MushafScreen> {
     MushafPack.warmAround(_page);
     _store.savePosition(_page, ayah: widget.ayah);
     _armRead();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerDownload());
+  }
+
+  /// مرة واحدة: نعرض تنزيل المصحف كامل علشان يشتغل من غير نت
+  Future<void> _offerDownload() async {
+    final p = await SharedPreferences.getInstance();
+    if (p.getBool('qcf.offer.v1') ?? false) return;
+    if (await MushafFonts.count() >= 604 || !mounted) return;
+    await p.setBool('qcf.offer.v1', true);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        icon: const Icon(Icons.download_for_offline_outlined),
+        title: const Text('المصحف بدون إنترنت'),
+        content: const Text('صفحات المصحف بتتحمّل وانت بتقرأ. تحب تنزّله كامل دلوقتي (حوالي ٥٥ ميجا) علشان يشتغل في أي وقت من غير نت؟\nتقدر تعمل ده بعدين من إعدادات القراءة.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لاحقًا')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('تنزيل')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      MushafFonts.downloadAll().then((done) {
+        if (mounted && done) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تنزيل المصحف كامل')));
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('بدأ التنزيل في الخلفية، وتقدر تتابعه من إعدادات القراءة')));
+    }
   }
 
   void _refresh() => mounted ? setState(() {}) : null;
@@ -196,6 +225,7 @@ class _MushafScreenState extends State<MushafScreen> {
       hifz: _hifz,
       revealed: _revealed,
       bookmarked: _store.isBookmarked,
+      marked: _store.markColor,
       onAyah: _select,
       onBlank: _toggleChrome,
     );
@@ -436,13 +466,25 @@ class _MushafScreenState extends State<MushafScreen> {
             _play(g);
           }),
           btn(Icons.menu_book_outlined, 'تفسير', () => showTafsir(context, g)),
+          btn(Icons.translate_rounded, 'معاني', () => showMeanings(context, g)),
           btn(Icons.repeat_rounded, _repeat == 1 ? 'تكرار' : 'تكرار ×${arDigits(_repeat)}', () {
             setState(() => _repeat = switch (_repeat) { 1 => 3, 3 => 5, 5 => 10, _ => 1 });
           }),
           btn(bookmarked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined, bookmarked ? 'إزالة' : 'علامة', () => _store.toggleBookmark(g)),
-          btn(Icons.image_outlined, 'صورة', () => openShareAyah(context, g)),
-          btn(Icons.copy_rounded, 'نسخ', () => _copy(g)),
+          btn(Icons.more_horiz_rounded, 'المزيد', () => showAyahMore(context, g, onCopy: () => _copy(g))),
         ]),
+        if (_store.notes[g] != null)
+          InkWell(
+            onTap: () => editNote(context, g),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+              child: Row(children: [
+                Icon(Icons.sticky_note_2_outlined, size: 16, color: pal.accent),
+                const SizedBox(width: 6),
+                Expanded(child: Text(_store.notes[g]!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: pal.ink))),
+              ]),
+            ),
+          ),
       ]),
     ).animate().fadeIn(duration: 180.ms).slideY(begin: .25);
   }

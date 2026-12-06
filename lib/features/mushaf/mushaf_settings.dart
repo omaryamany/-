@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/arabic.dart';
+import '../../core/mushaf_pack.dart';
 import '../../core/quran.dart';
 import '../../core/store.dart';
 import '../../core/theme.dart';
@@ -49,6 +50,8 @@ class _SheetState extends State<_Sheet> {
           Text('لون الصفحة', style: t.titleSmall),
           const SizedBox(height: 8),
           const MushafThemePicker(),
+          const SizedBox(height: 18),
+          const MushafDownloadTile(),
           const SizedBox(height: 18),
           Text('حجم الخط', style: t.titleSmall),
           Row(children: [
@@ -166,6 +169,75 @@ class ReciterPicker extends StatelessWidget {
           trailing: const Icon(Icons.chevron_left_rounded),
           onTap: () => showReciterSheet(context),
         ),
+      ),
+    );
+  }
+}
+
+
+/// تنزيل المصحف كامل للقراءة من غير نت (خطوط الصفحات ~٥٥ ميجا)
+class MushafDownloadTile extends StatefulWidget {
+  const MushafDownloadTile({super.key});
+  @override
+  State<MushafDownloadTile> createState() => _MushafDownloadTileState();
+}
+
+class _MushafDownloadTileState extends State<MushafDownloadTile> {
+  @override
+  void initState() {
+    super.initState();
+    MushafFonts.count();
+  }
+
+  Future<void> _start() async {
+    final ok = await MushafFonts.downloadAll();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'تم تنزيل المصحف كامل، وبقى يشتغل من غير نت' : 'التنزيل وقف قبل ما يكمل. اتأكد من النت وجرّب تاني، هيكمل من مكان ما وقف'),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<double?>(
+      valueListenable: MushafFonts.progress,
+      builder: (context, prog, _) => ValueListenableBuilder<int>(
+        valueListenable: MushafFonts.ready,
+        builder: (context, ready, _) {
+          final full = ready >= 604;
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .5), borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(full ? Icons.offline_pin_rounded : Icons.download_for_offline_outlined, color: cs.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text(full ? 'المصحف كامل على جهازك' : 'المصحف بدون إنترنت', style: t.titleSmall)),
+              ]),
+              const SizedBox(height: 4),
+              Text(
+                full
+                    ? 'كل الـ٦٠٤ صفحة متحمّلة، والمصحف يشتغل من غير نت.'
+                    : 'الصفحات بتتحمّل وانت بتقرأ. نزّل المصحف كامل (حوالي ٥٥ ميجا) علشان يشتغل من غير نت. جاهز دلوقتي: ${arDigits(ready)} من ٦٠٤ صفحة.',
+                style: t.bodySmall,
+              ),
+              if (!full) ...[
+                const SizedBox(height: 10),
+                if (prog != null) ...[
+                  LinearProgressIndicator(value: prog, borderRadius: BorderRadius.circular(8)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Expanded(child: Text('بيتحمّل… ${arDigits((prog * 100).round())}٪', style: t.bodySmall)),
+                    TextButton(onPressed: MushafFonts.cancel, child: const Text('إيقاف')),
+                  ]),
+                ] else
+                  FilledButton.tonalIcon(onPressed: _start, icon: const Icon(Icons.download_rounded), label: const Text('تنزيل المصحف كامل')),
+              ],
+            ]),
+          );
+        },
       ),
     );
   }

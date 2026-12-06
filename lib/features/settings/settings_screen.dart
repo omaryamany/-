@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/arabic.dart';
+import '../../core/errlog.dart';
 import '../../core/audio.dart';
 import '../../core/prayer.dart';
 import '../../core/reminders.dart';
@@ -50,6 +51,7 @@ class SettingsScreen extends StatelessWidget {
               onSelectionChanged: (s) => store.setThemeMode(s.first),
             ),
             const SectionTitle('المصحف'),
+            const Padding(padding: EdgeInsets.only(bottom: 12), child: MushafDownloadTile()),
             Text('لون الصفحة', style: t.titleSmall),
             const SizedBox(height: 8),
             const MushafThemePicker(),
@@ -340,6 +342,7 @@ class AboutScreen extends StatelessWidget {
         SoftCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             source('رسم المصحف', 'خطوط صفحات مصحف المدينة النبوية (الإصدار الأول) من مجمع الملك فهد لطباعة المصحف الشريف، وتخطيط الأسطر من بيانات Quran.com.'),
+            source('معاني الكلمات', 'غريب القرآن من «تذكرة الأريب في تفسير الغريب» لابن الجوزي و«التبيان في تفسير غريب القرآن» لابن الهائم، والبيانات من «الموسوعة القرآنية» quranpedia.net.'),
             source('نص المصحف والبحث', 'النص العثماني من مشروع تنزيل (Tanzil.net)، منقول دون أي تعديل.'),
             source('التفسير', 'التفسير الميسّر — مجمع الملك فهد (نسخة Tanzil.net)، وتفسيرا السعدي وابن كثير من بيانات Quran.com (مشروع tafsir_api).'),
             source('الأربعون النووية', 'نص الأحاديث من مشروع hadith-api (fawazahmed0).'),
@@ -357,12 +360,20 @@ class AboutScreen extends StatelessWidget {
               trailing: const Icon(Icons.open_in_new_rounded),
               onTap: () => Perms.openUrl(Perms.privacyUrl),
             ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.bug_report_outlined, color: AppColors.turquoise),
+              title: const Text('الإبلاغ عن مشكلة'),
+              subtitle: const Text('ابعت سجل الأخطاء اللي على موبايلك للمطوّر (انت اللي بتختار تبعته)'),
+              trailing: const Icon(Icons.send_rounded),
+              onTap: ErrLog.share,
+            ),
           ]),
         ),
         const SizedBox(height: 18),
         Text('إن وجدت خطأ في عرض أي صفحة فأخبرنا ليُصحَّح — وجزاك الله خيرًا.', textAlign: TextAlign.center, style: t.bodySmall),
         const SizedBox(height: 6),
-        Text('الإصدار ١٫٦', textAlign: TextAlign.center, style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+        Text('الإصدار ١٫٧', textAlign: TextAlign.center, style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
       ]),
     );
   }

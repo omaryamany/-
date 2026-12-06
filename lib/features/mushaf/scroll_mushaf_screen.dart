@@ -11,6 +11,7 @@ import '../../core/quran.dart';
 import '../../core/store.dart';
 import '../../core/theme.dart';
 import 'sheets.dart';
+import 'meanings_sheet.dart';
 import 'tafsir_sheet.dart';
 
 Future<void> openScrollMushaf(BuildContext context, {int? page}) =>
@@ -275,6 +276,7 @@ class _PageText extends StatelessWidget {
         alignment: PlaceholderAlignment.middle,
         child: GestureDetector(
           onTap: () => showTafsir(context, Quran.toGlobal(s, a)),
+          onLongPress: () => showMeanings(context, Quran.toGlobal(s, a)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text('﴿${arDigits(a)}﴾', textScaler: TextScaler.noScaling, style: AppTheme.quran(size: font * .82, color: pal.number, height: 1)),

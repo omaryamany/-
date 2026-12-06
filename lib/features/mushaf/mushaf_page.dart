@@ -17,6 +17,7 @@ class PageState {
   final bool hifz;
   final Set<int> revealed;
   final bool Function(int) bookmarked;
+  final Color? Function(int) marked;
   final ValueChanged<int> onAyah;
   final VoidCallback onBlank;
   const PageState({
@@ -27,6 +28,7 @@ class PageState {
     required this.hifz,
     required this.revealed,
     required this.bookmarked,
+    required this.marked,
     required this.onAyah,
     required this.onBlank,
   });
@@ -34,6 +36,8 @@ class PageState {
   Color? highlight(int g) {
     if (playing == g) return AppColors.pineLight.withValues(alpha: .28);
     if (selected == g) return pal.accent.withValues(alpha: .16);
+    final m = marked(g);
+    if (m != null) return m.withValues(alpha: pal.dark ? .22 : .30);
     return null;
   }
 

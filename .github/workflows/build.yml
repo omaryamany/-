@@ -53,12 +53,6 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Cache mushaf fonts
-        uses: actions/cache@v4
-        with:
-          path: assets/qcf
-          key: qcf-v1-ttf-604
-
       - name: Build
         id: build
         env:

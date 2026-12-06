@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import 'app.dart';
+import 'core/errlog.dart';
 import 'core/hijri.dart';
 import 'core/khatma.dart';
 import 'core/prayer.dart';
@@ -19,12 +21,23 @@ Future<void> _safe(String what, Future<void> Function() f) async {
   try {
     await f();
   } catch (e, st) {
-    debugPrint('init $what failed: $e\n$st');
+    ErrLog.add('init $what', e, st);
   }
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // أي خطأ بيتسجّل على الجهاز (المستخدم يبعته بنفسه من الإعدادات لو حب)
+  final prev = FlutterError.onError;
+  FlutterError.onError = (d) {
+    ErrLog.add('flutter', d.exception, d.stack);
+    prev?.call(d);
+  };
+  PlatformDispatcher.instance.onError = (e, st) {
+    ErrLog.add('async', e, st);
+    return true;
+  };
+  await _safe('errlog', ErrLog.init);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // التلاوة بتكمّل في الخلفية والشاشة مقفولة، مع أزرار تحكم في الإشعار
   await _safe('audio', () => JustAudioBackground.init(

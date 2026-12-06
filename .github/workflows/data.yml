@@ -19,3 +19,16 @@ jobs:
           mkdir -p /tmp/pub && cp -r out/. /tmp/pub/ 2>/dev/null; cp fetch-log.txt /tmp/pub/
           cd /tmp/pub && git init -q && git config user.name murattil-ci && git config user.email murattil-ci@users.noreply.github.com
           git add . && git commit -qm "data ${GITHUB_SHA}" && git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data
+
+  qcf-mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Mirror mushaf page fonts to branch qcf
+        run: |
+          LIMIT=604 OUT=/tmp/qcf node tool/fetch_mushaf_fonts.mjs
+          cd /tmp/qcf && ls | wc -l && git init -q && git config user.name murattil-ci && git config user.email murattil-ci@users.noreply.github.com
+          git add . && git commit -qm "qcf v1 page fonts (mirror)" && git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:qcf

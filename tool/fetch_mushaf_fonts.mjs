@@ -1,5 +1,6 @@
 // خطوط صفحات مصحف المدينة (مجمع الملك فهد — QCF V1): خط لكل صفحة (٦٠٤ ملف، حوالي ٥٠ ميجا).
-// بتتحط جوه التطبيق نفسه (assets/qcf/) عشان المصحف يشتغل من أول فتحة ومن غير نت.
+// جوه التطبيق بيتحط أول ٣ صفحات بس (assets/qcf/)؛ الباقي التطبيق بينزّله مرة واحدة ويحفظه.
+// LIMIT=604 لتنزيل الكل (بيستخدمه فرع qcf الاحتياطي).
 // الملفات مش بتترفع على git — شغّل السكريبت مرة واحدة قبل أول بناء:
 //   node tool/fetch_mushaf_fonts.mjs
 import fs from "node:fs";
@@ -11,8 +12,15 @@ const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "asset
 fs.mkdirSync(dir, { recursive: true });
 
 let got = 0;
-for (let p = 1; p <= 604; p++) {
-  const file = path.join(dir, `p${p}.ttf`);
+const LIMIT = Number(process.env.LIMIT || 3);
+const dirOut = process.env.OUT ? path.resolve(process.env.OUT) : dir;
+fs.mkdirSync(dirOut, { recursive: true });
+for (const f of fs.readdirSync(dirOut)) {
+  const m = f.match(/^p(\d+)\.ttf$/);
+  if (m && Number(m[1]) > LIMIT) fs.rmSync(path.join(dirOut, f));
+}
+for (let p = 1; p <= LIMIT; p++) {
+  const file = path.join(dirOut, `p${p}.ttf`);
   if (fs.existsSync(file) && fs.statSync(file).size > 1000) continue;
   for (let i = 0; i < 4; i++) {
     try {

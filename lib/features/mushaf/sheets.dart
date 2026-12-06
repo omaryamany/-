@@ -96,9 +96,9 @@ class BookmarksList extends StatelessWidget {
                   '${store.lastAyah != null ? Quran.formatAyah(store.lastAyah!) : 'صفحة ${arDigits(store.lastPage)}'} · ${relativeTime(store.lastAt!)}'),
               onTap: () => onPick(store.lastAyah ?? Quran.pageRange(store.lastPage).start),
             ),
-          if (store.bookmarks.isEmpty)
-            const EmptyView(icon: Icons.bookmark_border_rounded, text: 'اضغط على أي آية في المصحف واختر «علامة» لتحفظها هنا')
-          else ...[
+          if (store.bookmarks.isEmpty && store.notes.isEmpty && store.marks.isEmpty)
+            const EmptyView(icon: Icons.bookmark_border_rounded, text: 'اضغط على أي آية في المصحف واختر «علامة» أو «المزيد ← ملاحظة/تظليل» لتحفظها هنا')
+          else if (store.bookmarks.isNotEmpty) ...[
             Padding(padding: const EdgeInsets.fromLTRB(8, 12, 8, 4), child: Text('العلامات', style: t.titleSmall)),
             for (final b in store.bookmarks)
               Dismissible(
@@ -112,6 +112,27 @@ class BookmarksList extends StatelessWidget {
                   trailing: IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'حذف', onPressed: () => store.toggleBookmark(b.ayah)),
                   onTap: () => onPick(b.ayah),
                 ),
+              ),
+          ],
+          if (store.notes.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(8, 12, 8, 4), child: Text('ملاحظاتي', style: t.titleSmall)),
+            for (final e in (store.notes.entries.toList()..sort((a, b) => a.key.compareTo(b.key))))
+              ListTile(
+                leading: const CircleAvatar(backgroundColor: Color(0x220F5C4F), child: Icon(Icons.sticky_note_2_outlined, color: AppColors.pine)),
+                title: Text(Quran.formatAyah(e.key)),
+                subtitle: Text(e.value, maxLines: 2, overflow: TextOverflow.ellipsis),
+                onTap: () => onPick(e.key),
+              ),
+          ],
+          if (store.marks.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(8, 12, 8, 4), child: Text('الآيات المظلّلة', style: t.titleSmall)),
+            for (final g in (store.marks.keys.toList()..sort()))
+              ListTile(
+                leading: CircleAvatar(backgroundColor: store.markColor(g)!.withValues(alpha: .35), child: Icon(Icons.format_color_fill_rounded, color: store.markColor(g))),
+                title: Text(Quran.formatAyah(g)),
+                subtitle: Text('صفحة ${arDigits(Quran.pageOf(g))}'),
+                trailing: IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'إزالة التظليل', onPressed: () => store.setMark(g, null)),
+                onTap: () => onPick(g),
               ),
           ],
         ]);

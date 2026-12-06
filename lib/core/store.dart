@@ -34,6 +34,13 @@ class AppStore extends ChangeNotifier {
   DateTime? lastAt;
   List<Bookmark> bookmarks = [];
 
+  /// ملاحظات المستخدم على الآيات (رقم الآية العام → النص)
+  Map<int, String> notes = {};
+
+  /// تظليل الآيات بالألوان (رقم الآية → رقم اللون من [markColors])
+  Map<int, int> marks = {};
+  static const markColors = [Color(0xFFF2C94C), Color(0xFF6FCF97), Color(0xFF56CCF2), Color(0xFFEB8FB0)];
+
   /// 'paper' ورق، 'sepia' بيج، 'night' ليلي، 'auto' حسب ثيم التطبيق
   String mushafTheme = 'auto';
   double fontScale = 1.0;
@@ -59,6 +66,13 @@ class AppStore extends ChangeNotifier {
       bookmarks = (jsonDecode(_p.getString('bookmarks') ?? '[]') as List).map((e) => Bookmark.fromJson(Map<String, dynamic>.from(e as Map))).toList();
     } catch (_) {
       bookmarks = [];
+    }
+    try {
+      notes = (jsonDecode(_p.getString('notes') ?? '{}') as Map).map((k, v) => MapEntry(int.parse('$k'), '$v'));
+      marks = (jsonDecode(_p.getString('marks') ?? '{}') as Map).map((k, v) => MapEntry(int.parse('$k'), (v as num).toInt()));
+    } catch (_) {
+      notes = {};
+      marks = {};
     }
     try {
       final m = jsonDecode(_p.getString('readLog') ?? '{}') as Map;
@@ -95,6 +109,33 @@ class AppStore extends ChangeNotifier {
   }
 
   bool isBookmarked(int ayah) => bookmarks.any((b) => b.ayah == ayah);
+
+  Future<void> setNote(int ayah, String text) async {
+    final t = text.trim();
+    if (t.isEmpty) {
+      notes.remove(ayah);
+    } else {
+      notes[ayah] = t;
+    }
+    await _p.setString('notes', jsonEncode(notes.map((k, v) => MapEntry('$k', v))));
+    notifyListeners();
+  }
+
+  /// لون التظليل (null = إزالة)
+  Future<void> setMark(int ayah, int? color) async {
+    if (color == null) {
+      marks.remove(ayah);
+    } else {
+      marks[ayah] = color;
+    }
+    await _p.setString('marks', jsonEncode(marks.map((k, v) => MapEntry('$k', v))));
+    notifyListeners();
+  }
+
+  Color? markColor(int ayah) {
+    final m = marks[ayah];
+    return m == null ? null : markColors[m.clamp(0, markColors.length - 1)];
+  }
   bool pageHasBookmark(int page) => bookmarks.any((b) => b.page == page);
 
   Future<void> toggleBookmark(int ayah) async {
