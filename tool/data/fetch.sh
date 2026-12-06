@@ -6,6 +6,10 @@ mkdir -p out
 curl -fsSL -A "murattil-ci" -o out/meanings.json.gz https://quranpedia.net/dumps/meanings.json.gz
 curl -fsSL -A "murattil-ci" -o out/LICENSE.md https://quranpedia.net/dumps/LICENSE.md || true
 gunzip -kf out/meanings.json.gz
+# v2: فهرس المصاحف + مصحف التجويد الملوّن + ورش (للمرحلة ٤)
+for f in mushafs-index mushafs-11 mushafs-4; do
+  curl -fsSL -A "murattil-ci" -o out/$f.json.gz https://quranpedia.net/dumps/$f.json.gz && gunzip -kf out/$f.json.gz && head -c 4000 out/$f.json > out/$f.sample.json || echo "fail $f"
+done
 python3 - <<'PY'
 import json
 d=json.load(open('out/meanings.json'))
