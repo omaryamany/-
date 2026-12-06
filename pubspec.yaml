@@ -28,6 +28,7 @@ dependencies:
   hijri: ^3.0.0
   scrollable_positioned_list: ^0.3.8
   speech_to_text: ^7.0.0
+  record: ^6.0.0
 
 dev_dependencies:
   flutter_test:

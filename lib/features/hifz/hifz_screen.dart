@@ -10,7 +10,11 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../listen/listen_screen.dart';
 import '../shell.dart';
+import 'hifz_map_screen.dart';
 import 'recite_panel.dart';
+import 'record_sheet.dart';
+import 'review_screen.dart';
+import 'review_store.dart';
 
 void openHifz(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HifzScreen()));
 
@@ -86,7 +90,8 @@ class HifzStore extends ChangeNotifier {
 
 /// وضع الحفظ: تختار مقطع، القارئ يكرّره، وتخفي الآيات وتسمّع لنفسك، وتعلّم اللي حفظته وتراجعه
 class HifzScreen extends StatefulWidget {
-  const HifzScreen({super.key});
+  final int? initialSurah;
+  const HifzScreen({super.key, this.initialSurah});
   @override
   State<HifzScreen> createState() => _HifzScreenState();
 }
@@ -102,10 +107,11 @@ class _HifzScreenState extends State<HifzScreen> {
   @override
   void initState() {
     super.initState();
+    ReviewStore.instance.load();
     _h.load().then((_) {
       // نبدأ من آخر سورة اتشغل عليها، وإلا جزء عمّ من الآخر
       final started = _h.done.keys.where((s) => !_h.complete(s)).toList()..sort((a, b) => b.compareTo(a));
-      _setSurah(started.isNotEmpty ? started.first : 114);
+      _setSurah(widget.initialSurah ?? (started.isNotEmpty ? started.first : 114));
     });
   }
 
@@ -187,6 +193,52 @@ class _HifzScreenState extends State<HifzScreen> {
                   ]),
                 ),
               ]),
+            ),
+            const SizedBox(height: 10),
+            ListenableBuilder(
+              listenable: ReviewStore.instance,
+              builder: (context, _) {
+                final due = ReviewStore.instance.due().length;
+                return Row(children: [
+                  Expanded(
+                    child: SoftCard(
+                      onTap: () => openReview(context),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(children: [
+                        Badge(
+                          isLabelVisible: due > 0,
+                          label: Text(arDigits(due)),
+                          child: Icon(Icons.event_repeat_rounded, color: cs.primary, size: 28),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('مراجعة اليوم', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                            Text(due == 0 ? 'مفيش مطلوب' : '${arDigits(due)} ${due <= 10 ? 'صفحات' : 'صفحة'}', style: t.bodySmall),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SoftCard(
+                      onTap: () => openHifzMap(context),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(children: [
+                        Icon(Icons.grid_view_rounded, color: cs.primary, size: 28),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('خريطة الحفظ', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                            Text('كل السور', style: t.bodySmall),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ]);
+              },
             ),
             const SizedBox(height: 14),
             const SectionTitle('جلسة حفظ'),
@@ -312,6 +364,12 @@ class _HifzScreenState extends State<HifzScreen> {
                   icon: const Icon(Icons.check_circle_rounded),
                   label: const Text('حفظت المقطع ده'),
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: 'سجّل تسميعك وابعته لمحفّظك',
+                onPressed: () => openRecordSheet(context, _surah, _from, _to),
+                icon: const Icon(Icons.fiber_manual_record_rounded, color: AppColors.rose),
               ),
             ]),
             const SizedBox(height: 18),

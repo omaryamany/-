@@ -93,6 +93,9 @@ open_more() { relaunch; tap_text "المزيد"; sleep 1; tap_text "$1"; sleep "
 tap_text "المزيد"; sleep 2; shot 40_more
 open_more "الحفظ"; shot 41_hifz
 adb shell input swipe 540 1900 540 500 400; sleep 1; adb shell input swipe 540 1900 540 600 400; sleep 1; shot 41b_hifz_recite
+tap_text "حفظت المقطع ده" || true; sleep 2
+open_more "الحفظ"; tap_text "مراجعة اليوم"; sleep 3; shot 41c_review
+open_more "الحفظ"; tap_text "خريطة الحفظ"; sleep 3; shot 41d_hifz_map
 open_more "المصحف بالتمرير" 6; shot 53_scroll_mushaf
 tap_text "تمرير تلقائي"; sleep 6; shot 54_scroll_auto
 open_more "الأذونات"; shot 55_permissions_after

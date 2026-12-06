@@ -20,7 +20,10 @@ class RecitePanel extends StatefulWidget {
 
   /// لما التسميع كله يطلع صح
   final VoidCallback? onPerfect;
-  const RecitePanel({super.key, required this.surah, required this.from, required this.to, this.onPerfect});
+
+  /// لما المستخدم يوقف التسميع قبل ما يكمّل صح: عدد الكلمات الغلط/المنسية
+  final ValueChanged<int>? onMistakes;
+  const RecitePanel({super.key, required this.surah, required this.from, required this.to, this.onPerfect, this.onMistakes});
   @override
   State<RecitePanel> createState() => _RecitePanelState();
 }
@@ -160,9 +163,18 @@ class _RecitePanelState extends State<RecitePanel> {
   }
 
   Future<void> _stop() async {
+    final wasActive = _active;
     _active = false;
     await _stt.stop();
     if (mounted) setState(() {});
+    final r = _r;
+    if (wasActive && r != null && !r.complete && r.reached > 0) {
+      var n = 0;
+      for (var i = 0; i < r.reached && i < r.states.length; i++) {
+        if (r.states[i] == WordState.wrong || r.states[i] == WordState.missing) n++;
+      }
+      widget.onMistakes?.call(n);
+    }
   }
 
   @override

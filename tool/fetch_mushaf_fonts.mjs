@@ -37,7 +37,7 @@ for (let p = 1; p <= LIMIT; p++) {
   if (p % 50 === 0) console.log(`${p}/604`);
 }
 
-const files = fs.readdirSync(dir).filter((f) => f.endsWith(".ttf"));
-if (files.length !== 604) throw new Error(`expected 604 fonts, found ${files.length}`);
-const size = files.reduce((s, f) => s + fs.statSync(path.join(dir, f)).size, 0);
+const files = fs.readdirSync(dirOut).filter((f) => f.endsWith(".ttf"));
+if (files.length !== LIMIT) throw new Error(`expected ${LIMIT} fonts, found ${files.length}`);
+const size = files.reduce((s, f) => s + fs.statSync(path.join(dirOut, f)).size, 0);
 console.log(`تمام ✅ +${got} ملف — الإجمالي ${(size / 1024 / 1024).toFixed(1)} ميجا في ${dir}`);
