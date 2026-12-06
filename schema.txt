@@ -1,0 +1,40 @@
+dict keys: ['license', 'schema', 'data']
+- license
+  dict keys: ['source', 'official', 'version', 'en', 'ar', 'sources', 'contact', 'usage_policy', 'resync']
+  - source
+    'https://quranpedia.net'
+  - official
+    dict keys: ['en', 'ar']
+    - en
+      'Official source: Quranpedia («الموسوعة القرآنية»), operated by OsoulCenter (مركز أصول), at https://quranpedia.net and https://api.quranpedia.net only. Mirrors and other sites, including sites with a similar name, are not affiliated with Quranpedia.'
+    - ar
+      'المصدر الرسمي لهذه البيانات «الموسوعة القرآنية» (Quranpedia)، التي يشغّلها مركز أصول (OsoulCenter)، على النطاقين quranpedia.net و api.quranpedia.net وحدهما. ولا علاقة للموسوعة بالنسخ المنقولة عنها ولا بالمواقع الأخرى، ومنها المواقع التي تحمل اسمًا مشابهًا.'
+  - version
+    '2026-11-28'
+- schema
+  '/v1/ayah/{surah}/{ayah}/meanings'
+- data
+  list len 4799
+    dict keys: ['surah', 'ayah', 'meanings']
+    - surah
+      1
+    - ayah
+      1
+    - meanings
+      list len 2
+        dict keys: ['book_info', 'words']
+        - book_info
+          dict keys: ['id', 'name', 'category', 'author', 'inspector', 'reviewer', 'translator', 'parts', 'publish_year', 'edition', 'nasher', 'about']
+          - id
+            491
+          - name
+            'السراج في بيان غريب القرآن'
+          - category
+            'ألفاظ القرآن'
+        - words
+          list len 3
+            dict keys: ['text', 'meaning']
+            - text
+              'بِسْمِ اللهِ'
+            - meaning
+              'أَيْ: أَبْتَدِئُ قِرَاءَتِي مُسْتَعِينًا بِاسْمِ اللهِ.'

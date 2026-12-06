@@ -1,0 +1,18 @@
+total 13928
+drwxr-xr-x  2 runner runner    4096 Dec  6 16:24 .
+drwxr-xr-x 12 runner runner    4096 Dec  6 16:24 ..
+-rw-r--r--  1 runner runner    4926 Dec  6 16:24 LICENSE.md
+-rw-r--r--  1 runner runner 6934488 Dec  6 16:24 meanings.json
+-rw-r--r--  1 runner runner  748781 Dec  6 16:24 meanings.json.gz
+-rw-r--r--  1 runner runner 2817263 Dec  6 16:24 mushafs-11.json
+-rw-r--r--  1 runner runner  404097 Dec  6 16:24 mushafs-11.json.gz
+-rw-r--r--  1 runner runner    4000 Dec  6 16:24 mushafs-11.sample.json
+-rw-r--r--  1 runner runner 2863505 Dec  6 16:24 mushafs-4.json
+-rw-r--r--  1 runner runner  424048 Dec  6 16:24 mushafs-4.json.gz
+-rw-r--r--  1 runner runner    4000 Dec  6 16:24 mushafs-4.sample.json
+-rw-r--r--  1 runner runner   14673 Dec  6 16:24 mushafs-index.json
+-rw-r--r--  1 runner runner    3674 Dec  6 16:24 mushafs-index.json.gz
+-rw-r--r--  1 runner runner    4000 Dec  6 16:24 mushafs-index.sample.json
+-rw-r--r--  1 runner runner    6000 Dec  6 16:24 sample.json
+-rw-r--r--  1 runner runner    1849 Dec  6 16:24 schema.txt
+exit 0
