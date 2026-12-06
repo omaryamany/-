@@ -1,0 +1,21 @@
+# جلب بيانات خارجية لفرع data (بيشتغل لما ملفات tool/data تتغير)
+name: murattil-data
+on:
+  push:
+    branches: [main]
+    paths: ['tool/data/**', '.github/workflows/data.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: |
+          set +e
+          bash tool/data/fetch.sh > fetch-log.txt 2>&1; echo "exit $?" >> fetch-log.txt
+          mkdir -p /tmp/pub && cp -r out/. /tmp/pub/ 2>/dev/null; cp fetch-log.txt /tmp/pub/
+          cd /tmp/pub && git init -q && git config user.name murattil-ci && git config user.email murattil-ci@users.noreply.github.com
+          git add . && git commit -qm "data ${GITHUB_SHA}" && git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data
